@@ -360,4 +360,7 @@ MigrationBackup/
 .ionide/
 
 # Fody - auto-generated XML schema
-FodyWeavers.xsdtmpclaude-*
+FodyWeavers.xsd
+
+# Claude Code temporary files
+tmpclaude-*
