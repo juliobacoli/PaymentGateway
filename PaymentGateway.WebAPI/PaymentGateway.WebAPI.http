@@ -1,0 +1,118 @@
+@PaymentGateway.WebAPI_HostAddress = https://localhost:7024
+
+###############################################
+# 1. Criar Pagamento
+###############################################
+
+POST {{PaymentGateway.WebAPI_HostAddress}}/api/payments
+Content-Type: application/json
+
+{
+  "amount": 100.50,
+  "currency": "brl",
+  "description": "Teste de pagamento",
+  "customerId": "customer_123"
+}
+
+###
+
+###############################################
+# 2. Consultar Pagamento por ID
+# Substitua {id} pelo ID retornado no teste anterior
+###############################################
+
+GET {{PaymentGateway.WebAPI_HostAddress}}/api/payments/b7cd2477-a046-4d93-8a5f-0f8ff2e32e2c
+Accept: application/json
+
+###
+
+###############################################
+# 3. Criar Pagamento Pequeno (R$ 10)
+###############################################
+
+POST {{PaymentGateway.WebAPI_HostAddress}}/api/payments
+Content-Type: application/json
+
+{
+  "amount": 10,
+  "currency": "brl",
+  "description": "Pagamento teste R$ 10"
+}
+
+###
+
+###############################################
+# 4. Criar Pagamento Grande (R$ 500)
+###############################################
+
+POST {{PaymentGateway.WebAPI_HostAddress}}/api/payments
+Content-Type: application/json
+
+{
+  "amount": 500,
+  "currency": "brl",
+  "description": "Pagamento teste R$ 500",
+  "customerId": "vip_customer_001"
+}
+
+###
+
+###############################################
+# 5. Simular Webhook - Payment Intent Succeeded
+# NOTA: Este teste só funciona se você tiver o webhook secret correto
+# Use o Stripe CLI para testes reais: stripe trigger payment_intent.succeeded
+###############################################
+
+POST {{PaymentGateway.WebAPI_HostAddress}}/api/webhook
+Content-Type: application/json
+Stripe-Signature: whsec_test_signature
+
+{
+  "id": "evt_test_webhook",
+  "object": "event",
+  "type": "payment_intent.succeeded",
+  "data": {
+    "object": {
+      "id": "pi_test_123456789",
+      "object": "payment_intent",
+      "amount": 10000,
+      "status": "succeeded"
+    }
+  }
+}
+
+###
+
+###############################################
+# TESTES NEGATIVOS
+###############################################
+
+# 6. Criar Pagamento com Valor Zero (Deve Falhar)
+POST {{PaymentGateway.WebAPI_HostAddress}}/api/payments
+Content-Type: application/json
+
+{
+  "amount": 0,
+  "currency": "brl",
+  "description": "Teste valor zero"
+}
+
+###
+
+# 7. Criar Pagamento com Valor Negativo (Deve Falhar)
+POST {{PaymentGateway.WebAPI_HostAddress}}/api/payments
+Content-Type: application/json
+
+{
+  "amount": -50,
+  "currency": "brl",
+  "description": "Teste valor negativo"
+}
+
+###
+
+# 8. Consultar Pagamento com ID Inexistente
+GET {{PaymentGateway.WebAPI_HostAddress}}/api/payments/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###
